@@ -1,0 +1,7 @@
+{
+  "functions": {"api/index.py": {"includeFiles": "{core,public,eval}/**", "maxDuration": 60}},
+  "rewrites": [{"source": "/:path*", "destination": "/api/index?__p=/:path*"}],
+  "headers": [{"source": "/(.*)", "headers": [
+    {"key": "Referrer-Policy", "value": "same-origin"},
+    {"key": "Strict-Transport-Security", "value": "max-age=31536000"}]}]
+}

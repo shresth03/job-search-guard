@@ -1,0 +1,203 @@
+{
+ "postings": [
+  {
+   "label": "Good fit, OPT welcome",
+   "posting": {
+    "title": "Data Analyst - Entry Level",
+    "company": "J&Y Logistics TX",
+    "location": "TX",
+    "description": "Entry-level data analyst: SQL, Excel, Power BI dashboards for logistics operations. OPT/CPT candidates welcome.",
+    "channel": "LinkedIn Easy Apply",
+    "term": "",
+    "apply_site": "LinkedIn Easy Apply"
+   }
+  },
+  {
+   "label": "Handshake, OPT/CPT filter",
+   "posting": {
+    "title": "Business Analyst",
+    "company": "Wendover Art Group",
+    "location": "Largo, FL",
+    "channel": "Handshake",
+    "apply_site": "Handshake",
+    "description": "Full-time business analyst starting January 2027. SQL, Excel and Power BI reporting for sales and operations; work with merchandising on pricing analysis. Open to international students on OPT/CPT. 0-2 years of experience."
+   }
+  },
+  {
+   "label": "Asks for 3+ years",
+   "posting": {
+    "title": "Operations Analyst",
+    "company": "Northwind Freight",
+    "location": "Dallas, TX",
+    "channel": "Company site",
+    "apply_site": "Lever",
+    "description": "Operations analyst for our Dallas hub. Requires 3+ years of experience in logistics analytics, SQL and Tableau."
+   }
+  },
+  {
+   "label": "Process & automation role (Workday)",
+   "posting": {
+    "title": "Global Channel Sales Operations - Process & Automation Specialist",
+    "company": "Motorola Solutions",
+    "location": "Texas Remote",
+    "description": "Automate channel sales processes with Power Automate and build reporting. 2+ years operations experience preferred.",
+    "channel": "Company site",
+    "term": "",
+    "apply_site": "Workday"
+   }
+  },
+  {
+   "label": "Needs indefinite authorization",
+   "posting": {
+    "title": "Unix & Linux Systems Administrator",
+    "company": "Motorola Solutions",
+    "location": "Schaumburg, IL",
+    "description": "Administer Linux servers with Bash and Ansible. Candidates must have indefinite U.S. work authorization.",
+    "channel": "Company site",
+    "term": "",
+    "apply_site": "Workday"
+   }
+  },
+  {
+   "label": "Canvassing firm",
+   "posting": {
+    "title": "Brand Ambassador - Charity Outreach",
+    "company": "Serene Advancements Inc.",
+    "location": "Dallas, TX",
+    "description": "Represent charity partners through face-to-face fundraising and door-to-door outreach. Weekly pay plus bonuses.",
+    "channel": "Company site",
+    "term": "",
+    "apply_site": "Company site"
+   }
+  },
+  {
+   "label": "Cannabis employer (visa risk for F-1)",
+   "posting": {
+    "title": "Wholesale Data & Inventory Coordinator",
+    "company": "Cookies (cannabis)",
+    "location": "Los Angeles, CA",
+    "description": "Track wholesale inventory for our cannabis brands across dispensary partners.",
+    "channel": "Company site",
+    "term": "",
+    "apply_site": "Greenhouse"
+   }
+  },
+  {
+   "label": "Summer 2027 internship",
+   "posting": {
+    "title": "Data Analyst Intern - Summer 2027",
+    "company": "Example Analytics Co.",
+    "location": "Dallas, TX",
+    "description": "10-week Summer 2027 internship on our BI team.",
+    "channel": "Company site",
+    "term": "Summer 2027",
+    "apply_site": "Greenhouse"
+   }
+  },
+  {
+   "label": "Citizenship + clearance",
+   "posting": {
+    "title": "Business Analyst",
+    "company": "Defense Systems Contractor",
+    "location": "Plano, TX",
+    "description": "SQL and Tableau reporting. Must be a U.S. citizen; active Secret clearance required.",
+    "channel": "Company site",
+    "term": "",
+    "apply_site": "Workday"
+   }
+  },
+  {
+   "label": "Unclear title",
+   "posting": {
+    "title": "Rental Coordinator",
+    "company": "Georgia Sports Hall of Fame",
+    "location": "Macon, GA",
+    "description": "Coordinate event rentals and client bookings.",
+    "channel": "Company site",
+    "term": "",
+    "apply_site": "Company site"
+   }
+  },
+  {
+   "label": "Role with a requisition number",
+   "posting": {
+    "title": "Workplace Strategy Analyst (288203)",
+    "company": "Northpoint Realty Group",
+    "location": "Atlanta, GA",
+    "description": "Analyze space utilization data and build Power BI reports for corporate clients.",
+    "channel": "LinkedIn Easy Apply",
+    "term": "",
+    "apply_site": "LinkedIn Easy Apply"
+   }
+  }
+ ],
+ "contacts": [
+  {
+   "label": "Hiring manager, email (after applying)",
+   "contact": {
+    "name": "Dana Whitfield",
+    "role": "Analytics Manager",
+    "type": "Hiring manager",
+    "company": "J&Y Logistics TX",
+    "channel": "email",
+    "handle": "dana.whitfield@example.com",
+    "job_id": "JY-2041"
+   }
+  },
+  {
+   "label": "Founder, LinkedIn connection request",
+   "contact": {
+    "name": "Priya Nair",
+    "role": "Founder & CEO",
+    "type": "Founder",
+    "company": "J&Y Logistics TX",
+    "channel": "linkedin_connect",
+    "handle": "linkedin.com/in/example-priya"
+   }
+  },
+  {
+   "label": "Handshake job contact",
+   "contact": {
+    "name": "Marcus Bell",
+    "role": "Talent Acquisition Partner",
+    "type": "Recruiter",
+    "company": "Wendover Art Group",
+    "channel": "handshake",
+    "handle": "Handshake: Marcus Bell"
+   }
+  },
+  {
+   "label": "Recruiter by InMail (budget check)",
+   "contact": {
+    "name": "Leah Ortiz",
+    "role": "Recruiter",
+    "type": "Recruiter",
+    "company": "J&Y Logistics TX",
+    "channel": "inmail",
+    "handle": "linkedin.com/in/example-leah"
+   }
+  },
+  {
+   "label": "Company name as contact (bug)",
+   "contact": {
+    "name": "J&Y Logistics TX",
+    "role": "",
+    "type": "Hiring manager",
+    "company": "J&Y Logistics TX",
+    "channel": "email",
+    "handle": "info@example.com"
+   }
+  },
+  {
+   "label": "Do-not-contact person",
+   "contact": {
+    "name": "Anne Kramer",
+    "role": "Director",
+    "type": "Hiring manager",
+    "company": "Harbor & Pine Realty",
+    "channel": "email",
+    "handle": "anne@example.com"
+   }
+  }
+ ]
+}

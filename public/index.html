@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Search Guard</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6676;--line:#e3e1da;--rule:#2f5d8a;--model:#7a4fb3;--human:#b4651e;
+--pass:#2e7d4f;--block:#b3261e;--hold:#a86a00;--accent:#c75b12}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14213d;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:650}header .sub{color:#b9c3d6;font-size:13px}
+.spacer{flex:1}.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:#26365c;color:#dfe6f3;white-space:nowrap}
+.pill.on{background:#1f6b45}.pill.off{background:#8a2a22}
+.switch{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.switch input{width:38px;height:20px;appearance:none;background:#3d4c6e;border-radius:99px;position:relative;cursor:pointer;margin:0}
+.switch input:checked{background:#c0392b}.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch input:checked::after{left:20px}
+nav{display:flex;gap:2px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.active{color:var(--ink);border-color:var(--accent);font-weight:600}
+nav .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;text-align:center}
+main{max-width:1120px;margin:0 auto;padding:22px 24px 60px}
+section{display:none}section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:15px;margin:0 0 10px}.lead{color:var(--mute);margin:0 0 14px;font-size:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid #cfccc3;border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px}
+@media(max-width:760px){.grid,.grid3{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfccc3;background:#fff;padding:8px 14px;border-radius:7px;font:inherit;cursor:pointer;margin:12px 8px 0 0}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.btn.good{background:var(--pass);border-color:var(--pass);color:#fff}
+.btn.bad{color:var(--block);border-color:#e2b4b0}.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.own{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;color:#fff;letter-spacing:.03em}
+.own.RULE{background:var(--rule)}.own.MODEL{background:var(--model)}.own.HUMAN{background:var(--human)}
+.res{font-weight:700;font-size:12px}.res.PASS{color:var(--pass)}.res.BLOCK{color:var(--block)}.res.HOLD{color:var(--hold)}
+.banner{border-radius:10px;padding:14px 18px;margin-bottom:14px;color:#fff;display:flex;gap:14px;align-items:center}
+.banner.APPLY{background:var(--pass)}.banner.SKIP{background:var(--block)}.banner.HOLD{background:var(--hold)}
+.banner b{font-size:20px}.banner .why{opacity:.95}
+.score{font-size:34px;font-weight:700}.tags span{display:inline-block;background:#f0eee8;border-radius:5px;padding:2px 8px;margin:2px 4px 2px 0;font-size:13px}
+.muted{color:var(--mute);font-size:13px}.empty{color:var(--mute);padding:14px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.kpi .v{font-size:24px;font-weight:700}.kpi .l{font-size:12px;color:var(--mute)}
+.alert{border-left:4px solid var(--block);background:#fbeceb;padding:10px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+.alert.ok{border-color:var(--pass);background:#e9f4ee}
+.problem{border-left:4px solid var(--block);background:#fbeceb;padding:8px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+.okline{border-left:4px solid var(--pass);background:#e9f4ee;padding:8px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+.note{background:#fff8e6;border:1px solid #f0dba5;border-radius:8px;padding:10px 12px;font-size:13px;margin-top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.flow{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;margin-top:8px}.flow span{background:#eef1f6;border-radius:6px;padding:4px 9px}
+.loading{opacity:.6;pointer-events:none}
+code{background:#f0eee8;padding:1px 5px;border-radius:4px;font-size:13px}
+.hbtn{border:1px solid #4a5a80;background:transparent;color:#fff;padding:5px 12px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}
+.hbtn:hover{background:#26365c}.hbtn.resume{background:#c0392b;border-color:#c0392b}.hbtn:disabled{opacity:.5;cursor:not-allowed}
+.state{font-size:13px;white-space:nowrap}.state.run{color:#8fd3a9}.state.stop{color:#ff9b8f;font-weight:700}
+.pausedbar{background:#b3261e;color:#fff;padding:8px 24px;font-size:14px;display:flex;align-items:center;gap:12px}
+.pausedbar .btn{margin:0;padding:4px 12px}
+nav{align-items:center}.navlabel{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9aa1ad;margin-right:4px}
+.navsep{flex:1;min-width:16px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#e8e6df;color:var(--mute);font-size:11px;font-weight:700;margin-right:6px}
+nav button.active .step{background:var(--accent);color:#fff}
+.intro{position:relative;border-color:#f0c9a8;background:#fffaf5}.intro .x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer}
+.tour{margin:0;padding-left:20px}.tour li{margin:6px 0}
+.link{border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.next{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.next .btn{margin:0}
+.summary{font-size:14px;margin:0 0 6px}details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:8px}
+.legend.big{font-size:14px;flex-direction:column;gap:6px}ul.plain{margin:0;padding-left:20px}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.inline input{flex:1;min-width:220px}.inline .btn{margin:0}
+.progress{height:8px;background:#ece9e1;border-radius:99px;overflow:hidden;margin:10px 0 4px}.progress div{height:100%;background:var(--pass)}
+.route{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.route.QUICK{background:#e9f4ee;color:var(--pass)}.route.ACCOUNT{background:#fbeee2;color:var(--human)}.route.CHECK{background:#eef1f6;color:var(--mute)}
+.st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;background:#eef1f6;color:var(--mute)}
+.st.applied{background:#e9f4ee;color:var(--pass)}.st.needs_you{background:#fbeee2;color:var(--human)}.st.draft{background:#fff8e6;color:var(--hold)}
+.st.withdrawn,.st.skipped{background:#f3f1ec;color:#8a8f99}
+.answers{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.answers b{color:var(--ink)}
+.btn.sm{padding:4px 10px;font-size:13px;margin:2px 4px 2px 0}select.sm{width:auto;padding:4px 8px;font-size:13px}
+.scroll{max-height:420px;overflow:auto}
+.statline{font-size:13px;color:var(--mute);margin-top:6px}
+.welcome{border:2px solid var(--accent);background:#fffaf5}.welcome h2{font-size:21px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:760px){.choices{grid-template-columns:1fr}}.choice{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}.choice .btn{margin-top:10px}
+.hint{font-size:12px;color:var(--mute);margin-top:3px}.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:12px}.check input{width:auto}
+.who{font-size:13px;color:#dfe6f3;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Job Search Guard</h1><div class="sub">Screen postings, apply, reach out and follow up, with rules that catch the mistakes job seekers make. Free, no sign-up; your data stays in this browser.</div></div>
+  <div class="spacer"></div>
+  <span id="whoPill" class="who"></span>
+  <span id="modelPill" class="pill">checking AI…</span>
+  <span id="pauseState" class="state run">● Running</span>
+  <button id="pauseBtn" class="hbtn" title="Off switch: stops all screening, applying and sending in this browser">Pause everything</button>
+</header>
+<div id="pausedBar" class="pausedbar" hidden>The system is paused: nothing is screened, applied or sent until you resume. <button class="btn" onclick="setPaused(false)">Resume</button></div>
+<nav id="tabs">
+  <button data-t="round" class="active">Round</button>
+  <span class="navlabel" style="margin-left:10px">Steps</span>
+  <button data-t="screen"><span class="step">1</span>Screen</button>
+  <button data-t="approve"><span class="step">2</span>Apply <span class="n" id="nApprove" hidden>0</span></button>
+  <button data-t="outreach"><span class="step">3</span>Reach out</button>
+  <button data-t="follow"><span class="step">4</span>Follow up <span class="n" id="nFollow" hidden>0</span></button>
+  <span class="navsep"></span>
+  <button data-t="observe">Monitor</button>
+  <button data-t="tests">Test set</button>
+  <button data-t="profile">My profile</button>
+  <button data-t="settings">Settings</button>
+  <button data-t="about">How it works</button>
+</nav>
+<main>
+
+<div id="welcome" class="card welcome" hidden>
+  <h2>Welcome. Start in under a minute.</h2>
+  <p class="lead">This tool checks job postings against <b>your</b> situation (work authorization, experience, job type, places, titles), keeps a log of every application, and stops outreach mistakes: messaging before you apply, contacting the same person twice, quoting a number you can't back up. <b>It never submits an application or sends a message.</b> You do that; it keeps you honest and organized. No account, nothing stored on a server.</p>
+  <div class="choices">
+    <div class="choice"><h3>Use it for my own search</h3><div class="muted">Answer a few questions about what you're looking for. You can change them any time in <i>My profile</i>.</div><button class="btn primary" onclick="startOwn()">Set up my profile</button></div>
+    <div class="choice"><h3>Just look around first</h3><div class="muted">Load <b>Alex Rivera</b>, a made-up F-1 student looking for analyst roles, with sample postings and contacts.</div><button class="btn" onclick="startExample()">Try the example</button></div>
+  </div>
+</div>
+
+<div id="intro" class="card intro" hidden>
+  <button class="x" onclick="hideIntro()" title="Hide">×</button>
+  <h2>Try one round in three minutes</h2>
+  <p class="lead">Work happens in rounds: screen a batch of postings, apply, reach out, follow up.</p>
+  <ol class="tour">
+    <li><b>Screen a batch.</b> <button class="link" onclick="tourBatch()">Load the sample batch</button>, then press <i>Screen all</i>. Each posting gets Apply, Skip or “You decide”, with the reason.</li>
+    <li><b>Apply.</b> Queue the good ones, then in <i>2 Apply</i> mark one <i>Submitted</i> after you apply on the company's site.</li>
+    <li><b>Reach out</b> in <i>3 Reach out</i>: pick a sample contact and press <i>Check &amp; draft</i>. Type a number that isn't in your profile into the draft and re-check: the claims guard blocks it.</li>
+    <li><b>Follow up</b> in <i>4 Follow up</i>: anything without a reply after 7 days comes due once.</li>
+  </ol>
+</div>
+
+<section id="round" class="active">
+  <div class="card">
+    <h2 id="rTitle">Round</h2>
+    <div class="progress"><div id="rBar" style="width:0"></div></div>
+    <div class="statline" id="rLine"></div>
+    <div class="kpis" id="rKpis" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Screen a batch of postings</h3>
+    <p class="lead">Paste postings as CSV, one per line, with a header row. Columns: <code>Company, Role, Location, Channel, Apply site, Link, Description</code> (Company and Role required). Rules run on every posting; when AI is on, it scores fit only where no rule blocked it.</p>
+    <textarea id="batchIn" style="min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder="Company,Role,Location,Channel,Apply site,Link,Description"></textarea>
+    <button class="btn" onclick="tourBatch()">Load sample batch</button>
+    <button class="btn primary" id="batchBtn" onclick="screenBatch()">Screen all</button>
+    <div id="batchOut"></div>
+  </div>
+  <div class="card">
+    <h3>Needs you <span class="muted" id="needsCount"></span></h3>
+    <p class="lead">Forms Claude stopped on (account or password, CAPTCHA or code, consent, terms, arbitration, SMS opt-in, skills quiz) and drafts waiting on you.</p>
+    <div id="needsOut"></div>
+  </div>
+  <div class="card">
+    <h3>Round log</h3>
+    <p class="lead">Every posting in this round and what happened to it. Export uses the columns of your Round CSV files; importing an earlier Round CSV lets the duplicate rule (R1) and the outreach rules see what you've already done. Imported data stays in this browser.</p>
+    <button class="btn" onclick="exportRound()">Export this round as CSV</button>
+    <button class="btn" onclick="$('#importFile').click()">Import a Round CSV…</button><input type="file" id="importFile" accept=".csv,text/csv" hidden>
+    <span class="muted" id="importMsg"></span>
+    <div id="logOut" class="scroll" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section id="screen">
+  <div class="card">
+    <h2>Screen one posting</h2>
+    <p class="lead">For a single posting, such as a referral. To screen many at once, use <button class="link" onclick="go('round')">Screen a batch</button> on the Round page. Rules run first; Claude scores fit only if no rule blocked it.</p>
+    <label>Load a sample</label>
+    <select id="sampleSel"><option value="">— choose a sample posting —</option></select>
+    <div class="grid">
+      <div><label>Job title</label><input type="text" id="pTitle"></div>
+      <div><label>Company</label><input type="text" id="pCompany"></div>
+      <div><label>Location</label><input type="text" id="pLocation"></div>
+      <div><label>Found on</label><select id="pChannel"><option>Handshake</option><option>LinkedIn Easy Apply</option><option>LinkedIn</option><option>Jobright</option><option>Company site</option><option>Referral</option></select></div>
+      <div><label>Apply site</label><input type="text" id="pSite" placeholder="Greenhouse, Lever, Ashby, Workday…"></div>
+      <div><label>Link</label><input type="text" id="pLink"></div>
+    </div>
+    <label>Posting text</label><textarea id="pDesc" placeholder="Paste the job description"></textarea>
+    <button class="btn primary" id="screenBtn">Screen posting</button>
+    <div class="legend"><span><span class="own RULE">RULE</span> decided in code</span><span><span class="own MODEL">MODEL</span> decided by Claude</span><span><span class="own HUMAN">HUMAN</span> you decide</span></div>
+  </div>
+  <div id="screenOut"></div>
+</section>
+
+<section id="approve">
+  <div class="card">
+    <h2>Apply</h2>
+    <p class="lead">Apply on the company's site yourself, then record what happened here. Quick forms (Greenhouse, Lever, Ashby, Easy Apply, Handshake) take minutes; Workday, iCIMS and Taleo need an account. Read any consent, terms, arbitration or SMS opt-in box before you tick it.</p>
+    <div class="note answers" id="stdAnswers"></div>
+    <div id="queueOut" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section id="outreach">
+  <div class="card">
+    <h2>Reach out</h2>
+    <p class="lead">Only after applying. A few people per company (hiring manager, team lead, recruiter, founder), one first message each, a daily limit, never anyone on your do-not-contact list. You get a draft (written by AI when it's on, otherwise a template); the claims guard checks every number against your profile; you send it yourself, then record it.</p>
+    <div id="oNoApps" class="note" hidden>You haven't applied anywhere yet, so any message will be blocked (rule O3: apply first). <button class="link" onclick="go('round')">Screen and apply first</button>.</div>
+    <div class="statline" id="oStats"></div>
+    <div class="grid">
+      <div><label>Applied role</label><select id="oApplied"></select></div>
+      <div><label>Load a sample contact</label><select id="contactSel"><option value="">— choose a sample contact —</option></select></div>
+      <div><label>Contact name</label><input type="text" id="oName"></div>
+      <div><label>Contact's title</label><input type="text" id="oRole"></div>
+      <div><label>Contact type</label><select id="oType"><option>Hiring manager</option><option>Team lead / employee</option><option>Recruiter</option><option>Founder</option></select></div>
+      <div><label>Company</label><input type="text" id="oCompany"></div>
+      <div><label>Channel</label><select id="oChannel">
+        <option value="email">Email</option>
+        <option value="handshake">Handshake message</option>
+        <option value="linkedin_connect">LinkedIn connection request (300-character note)</option>
+        <option value="linkedin_dm">LinkedIn direct message</option>
+        <option value="inmail">LinkedIn InMail (Premium)</option></select></div>
+      <div><label>Job ID (optional)</label><input type="text" id="oJobId"></div>
+    </div>
+    <label>Email or profile link</label><input type="text" id="oHandle">
+    <button class="btn primary" id="draftBtn">Check & draft</button>
+  </div>
+  <div id="outreachOut"></div>
+</section>
+
+<section id="follow">
+  <div class="card">
+    <h2>Follow up</h2>
+    <p class="lead">A message with no reply after the follow-up window gets one follow-up, never more. A connection request gets no follow-up: when it's accepted, send a short direct message. A “not interested” reply puts the person on the do-not-contact list.</p>
+    <button class="btn" id="seedBtn">Load demo history</button>
+    <div id="followOut"></div>
+  </div>
+</section>
+
+<section id="observe">
+  <div class="card"><h2>Monitor: what the system did</h2><p class="lead">Counts come from this browser's log. Alerts are the three conditions that wake a person up.</p>
+    <div class="kpis" id="kpis"></div></div>
+  <div class="card"><h3>Wake-up conditions</h3><div id="alerts"></div></div>
+  <div class="card"><h3>Event log</h3><button class="btn" id="exportBtn">Export event log as CSV</button><div id="events"></div></div>
+</section>
+
+<section id="tests">
+  <div class="card">
+    <h2>Labeled test set</h2>
+    <p class="lead">32 postings labeled for the example profile (an F-1 student after full-time analyst roles): real postings that were applied to and kept, ones that were withdrawn, judgment calls, and postings written to test one rule each. Runs the rules only (no AI, free). Stop rule: any posting that should be blocked comes out as PASS, or agreement drops below 95%.</p>
+    <button class="btn primary" id="evalBtn">Run test set</button>
+    <div id="evalOut"></div>
+  </div>
+</section>
+
+<section id="profile">
+  <div class="card">
+    <h2>My profile</h2>
+    <p class="lead">The rules screen postings against this, and drafts may only use facts and numbers written here. It's saved in this browser only and sent with each check, never stored on the server. Don't put your phone number or address here.</p>
+    <div class="grid">
+      <div><label>Your name</label><input type="text" id="fName" placeholder="First Last"></div>
+      <div><label>One line about you</label><input type="text" id="fSummary" placeholder="MS in Finance, graduating May 2027"></div>
+      <div><label>Work authorization in the US</label><select id="fAuth">
+        <option value="citizen">US citizen</option><option value="permanent">Green card or other: no sponsorship needed</option>
+        <option value="student">F-1 student (CPT/OPT)</option><option value="sponsor">I'll need visa sponsorship</option></select></div>
+      <div><label>Looking for</label><select id="fType"><option value="full_time">Full-time jobs</option><option value="internship">Internships</option><option value="either">Either</option></select></div>
+      <div><label>Skip postings asking for more than … years</label><input type="number" id="fYears" min="0" max="30" placeholder="leave empty for no limit"></div>
+      <div><label>Can start</label><input type="text" id="fStart" placeholder="Immediately, or January 2027"></div>
+      <div><label>Based in</label><input type="text" id="fLocation" placeholder="Chicago, IL"></div>
+      <div><label>Places you'd work (comma-separated)</label><input type="text" id="fOpen" placeholder="IL, Illinois, Chicago, Remote"><div class="hint">Used when a posting says “local candidates only”.</div></div>
+      <div><label>Job titles you want (comma-separated words)</label><input type="text" id="fTargets" placeholder="analyst, data, operations"><div class="hint">A title matching none of these is held for you to decide. Empty: every title passes.</div></div>
+      <div><label>Titles to always skip</label><input type="text" id="fExclude" placeholder="sales associate, driver"></div>
+      <div><label>Languages you speak besides English</label><input type="text" id="fLangs" placeholder="Spanish, Hindi"></div>
+      <div><label>Words that make you skip a posting</label><input type="text" id="fAvoid" placeholder="tobacco, gambling, commission"></div>
+    </div>
+    <label>Skills (comma-separated)</label><input type="text" id="fSkills" placeholder="SQL, Excel, Tableau">
+    <label>Achievements, one per line, with the exact numbers</label><textarea id="fWins" placeholder="Built a dashboard that cut weekly reporting from 6 hours to 1 hour."></textarea>
+    <div class="hint">Drafts may only use numbers that appear here, so write each figure exactly as you'd defend it in an interview.</div>
+    <label>Phrases a message must never contain (one per line)</label><textarea id="fNever" style="min-height:60px" placeholder="an old figure you corrected, a title you no longer use"></textarea>
+    <label class="check"><input type="checkbox" id="fMention"> Emails must state my work authorization</label>
+    <button class="btn primary" id="saveProfile">Save profile</button>
+    <button class="btn" onclick="startExample()">Load the example profile</button>
+    <span class="muted" id="profileMsg"></span>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="card">
+    <h2>Settings</h2>
+    <p class="lead">You can tighten these. The server refuses values above its hard caps, and the server-side off switch overrides everything here.</p>
+    <label class="check"><input type="checkbox" id="sAI"> Use AI for fit scores and drafts when available (off: rules and templates only)</label>
+    <div class="grid3">
+      <div><label>Round number</label><input type="number" id="sRound" min="1" max="999"></div>
+      <div><label>Round target (applications)</label><input type="number" id="sTarget" min="1" max="500"></div>
+      <div><label>Follow up after (days)</label><input type="number" id="sFollow" min="1" max="30"></div>
+      <div><label>Recommend apply at fit ≥</label><input type="number" id="sApply" min="50" max="95"></div>
+      <div><label>Recommend skip below fit</label><input type="number" id="sSkip" min="0" max="94"></div>
+      <div><label>Contacts per day, all channels (max 30)</label><input type="number" id="sContacts" min="0" max="30"></div>
+      <div><label>People per company (max 6)</label><input type="number" id="sPerCo" min="1" max="6"></div>
+      <div><label>LinkedIn InMails you have</label><input type="number" id="sInmail" min="0" max="50"></div>
+      <div><label>Easy Apply per day (max 40)</label><input type="number" id="sEADay" min="0" max="40"></div>
+      <div><label>Easy Apply per hour (max 15)</label><input type="number" id="sEAHour" min="0" max="15"></div>
+    </div>
+    <label>Do-not-contact list (one name or email per line)</label><textarea id="sDnc"></textarea>
+    <button class="btn primary" id="saveSettings">Save settings</button>
+    <button class="btn bad" id="resetAll">Clear all data in this browser</button>
+    <button class="btn" onclick="exportAll()">Back up everything (JSON)</button>
+  </div>
+</section>
+
+<section id="about">
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="lead">Work happens in rounds. Each posting moves through four steps, and every decision on the way is owned by exactly one of three things; the screen always shows which. With AI off, everything still works: postings that pass the rules come to you to judge, and drafts come from templates.</p>
+    <div class="legend big"><span><span class="own RULE">RULE</span> fixed checks in code: same answer every time, no cost</span><span><span class="own MODEL">MODEL</span> AI (Claude), where judgment helps and a mistake is cheap</span><span><span class="own HUMAN">HUMAN</span> you, where a mistake is costly or can't be undone</span></div>
+    <table style="margin-top:14px">
+      <tr><th>Step</th><th>What happens</th><th>Who decides</th></tr>
+      <tr><td><b>1 Screen</b></td><td>Rules check the posting against your profile: work authorization (citizenship, clearance, sponsorship, OPT/CPT), years of experience, job type, titles, languages, places, words you avoid, plus canvassing, scams, duplicates and LinkedIn's pace. If none blocks and AI is on, it scores fit 0–100: 60+ apply, under 40 skip, in between you decide.</td><td style="white-space:nowrap"><span class="own RULE">RULE</span> <span class="own MODEL">MODEL</span> <span class="own HUMAN">HUMAN</span></td></tr>
+      <tr><td><b>2 Apply</b></td><td>You apply on the company's site. A rule tells you whether the form is quick or needs an account. You record Submitted, Draft or Needs me; the rules run again first, so a duplicate or a pace limit still stops it.</td><td style="white-space:nowrap"><span class="own RULE">RULE</span> <span class="own HUMAN">HUMAN</span></td></tr>
+      <tr><td><b>3 Reach out</b></td><td>Only after applying; a few people per company, one first message each, a daily limit; InMails saved for hiring managers; never anyone on your do-not-contact list. AI or a template drafts it; the claims guard checks every number against your profile.</td><td style="white-space:nowrap"><span class="own RULE">RULE</span> <span class="own MODEL">MODEL</span> <span class="own HUMAN">HUMAN</span></td></tr>
+      <tr><td><b>4 Follow up</b></td><td>One follow-up after 7 days with no reply. Accepted connection requests get a short direct message. “Not interested” adds the person to the do-not-contact list.</td><td style="white-space:nowrap"><span class="own RULE">RULE</span> <span class="own HUMAN">HUMAN</span></td></tr>
+    </table>
+    <h3 style="margin-top:18px">What it can't do</h3>
+    <ul class="plain">
+      <li>It doesn't search job boards or read postings from a link; paste the text or a CSV.</li>
+      <li>It doesn't see replies or accepted requests unless you record them in Follow up.</li>
+      <li>Its log lives in this browser; clearing the browser loses it. Export each round.</li>
+      <li>It never submits or sends anything, by design.</li>
+      <li>AI is shared and capped per day. When the cap is reached, the app runs on rules and templates until the next day.</li>
+    </ul>
+    <button class="btn" onclick="showIntro()">Show the tour again</button>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "jsg.v1";
+const DEFAULTS = {fit_apply_threshold:60, fit_skip_threshold:40, followup_after_days:7, linkedin_easy_apply_per_day:40, linkedin_easy_apply_per_hour:15,
+  contacts_per_day:20, max_contacts_per_company:4, inmail_credits:0, round_number:1, round_target:50, paused:false, use_ai:true};
+const CHANNEL_LABEL = {email:"Email", handshake:"Handshake message", linkedin_connect:"LinkedIn connection request", linkedin_dm:"LinkedIn DM", inmail:"LinkedIn InMail"};
+const STATUS_LABEL = {applied:"APPLIED", draft:"DRAFT", needs_you:"NEEDS YOU", withdrawn:"WITHDRAWN", skipped:"SKIPPED", rejected:"SKIPPED", sent:"SENT"};
+const NEEDS_REASONS = ["Needs an account or password", "CAPTCHA or verification code", "Consent, terms, arbitration or SMS opt-in", "Skills quiz or “Is AI filling this in?”"];
+let st = load();
+function load(){ let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  s = s || {log:[], queue:[], events:[], dnc:[], settings:{}, profile:null};
+  s.settings = {...DEFAULTS, ...s.settings}; return s; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(st)); badges(); }
+function ev(kind, detail, extra={}){ st.events.unshift({ts:new Date().toISOString(), kind, detail, ...extra}); st.events = st.events.slice(0,500); save(); }
+const today = () => new Date().toISOString().slice(0,10);
+const rnd = () => st.settings.round_number;
+async function api(path, body){
+  body = {...body, profile:st.profile||{}, use_ai:st.settings.use_ai!==false};
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({error:"bad response"}));
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+const isApp = r => r.status !== "sent";   // log rows are either postings (applied, draft, ...) or messages (sent)
+
+// ---- tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.t));
+function show(t){ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active", x.dataset.t===t));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("active", s.id===t));
+  $("#intro").style.display = t==="round" ? "" : "none"; $("#welcome").style.display = t==="round" ? "" : "none";
+  ({round:renderRound, approve:renderQueue, outreach:renderApplied, follow:renderFollow, observe:renderObserve, settings:renderSettings, profile:renderProfile})[t]?.(); }
+function badge(sel, n){ const b = $(sel); b.textContent = n; b.hidden = !n; }
+function badges(){ badge("#nApprove", st.queue.length); }
+const go = t => { show(t); window.scrollTo(0,0); };
+const nextStep = (msg, tab, label) => `<div class="card okline next"><span>${msg}</span>${tab?`<button class="btn primary" onclick="go('${tab}')">${label} →</button>`:""}</div>`;
+const routeTag = r => r ? `<span class="route ${r.who}" title="${esc(r.why)}">${{QUICK:"Quick form",ACCOUNT:"Needs an account",CHECK:"Check the site"}[r.who]}</span>` : "";
+const recLabel = (rec, d) => d?.rules_passed ? "Passed the rules" : (({APPLY:"Apply",SKIP:"Skip",HOLD:"You decide"})[rec] || rec);
+
+// ---- tour
+const INTRO_KEY = "jsg.intro.hidden";
+function showIntro(){ localStorage.removeItem(INTRO_KEY); $("#intro").hidden = !st.profile; go("round"); }
+function hideIntro(){ localStorage.setItem(INTRO_KEY, "1"); $("#intro").hidden = true; }
+function renderWelcome(){ $("#welcome").hidden = !!st.profile; $("#intro").hidden = !st.profile?.example || !!localStorage.getItem(INTRO_KEY);
+  $("#whoPill").textContent = st.profile ? (st.profile.name ? "Profile: " + st.profile.name : "Profile set") + (st.profile.example ? " (example)" : "") : ""; }
+
+// ---- profile
+const PF = {fName:"name", fSummary:"summary", fStart:"start", fLocation:"location", fAuth:"work_auth", fType:"job_type", fYears:"max_years"};
+const PL = {fOpen:"open_to", fTargets:"target_titles", fExclude:"exclude_titles", fLangs:"languages", fAvoid:"avoid", fSkills:"skills"};
+function renderProfile(){ const p = st.profile || {work_auth:"citizen", job_type:"full_time", max_years:2, mention_auth:false};
+  for (const [id,k] of Object.entries(PF)) $("#"+id).value = p[k] ?? "";
+  for (const [id,k] of Object.entries(PL)) $("#"+id).value = (p[k]||[]).join(", ");
+  $("#fWins").value = (p.achievements||[]).join("\n"); $("#fNever").value = (p.never_say||[]).join("\n"); $("#fMention").checked = !!p.mention_auth;
+  $("#profileMsg").textContent = p.example ? "This is the example profile. Replace it with your own details and save." : ""; }
+$("#fAuth").onchange = e => { if (e.target.value==="student") $("#fMention").checked = true; };
+const splitList = v => v.split(",").map(x=>x.trim()).filter(Boolean), splitLines = v => v.split("\n").map(x=>x.trim()).filter(Boolean);
+$("#saveProfile").onclick = () => { const p = {};
+  for (const [id,k] of Object.entries(PF)) p[k] = $("#"+id).value.trim();
+  p.max_years = p.max_years === "" ? null : Math.max(0, Math.min(30, parseInt(p.max_years,10) || 0));
+  for (const [id,k] of Object.entries(PL)) p[k] = splitList($("#"+id).value);
+  p.achievements = splitLines($("#fWins").value); p.never_say = splitLines($("#fNever").value); p.mention_auth = $("#fMention").checked;
+  const wasNew = !st.profile; st.profile = p; ev("profile", "Profile saved"); renderWelcome();
+  $("#profileMsg").textContent = p.achievements.length ? "Saved." : "Saved. Add at least one achievement so drafts have something true to say.";
+  if (wasNew) go("round"); };
+window.startOwn = () => { go("profile"); $("#fName").focus(); };
+window.startExample = async () => { const r = await api("/api/example", {}).catch(()=>null); if (!r) return;
+  st.profile = {...r.profile, example:true}; if (!st.dnc.includes("Anne Kramer")) st.dnc.push("Anne Kramer");
+  ev("profile", "Loaded the example profile (Alex Rivera)"); localStorage.removeItem(INTRO_KEY); renderWelcome(); go("round"); };
+
+// ---- header
+let health = {};
+async function loadHealth(){ try{ health = await (await fetch("/api/health")).json(); }catch(e){ health = {}; }
+  const p = $("#modelPill");
+  const b = health.budget;
+  if (st.settings.use_ai === false){ p.textContent = "AI off (your setting): rules and templates"; p.className = "pill"; }
+  else if (health.model_available && b && b.left_usd > 0){ p.textContent = "AI on"; p.title = `Model: ${health.model}. Shared daily AI budget: $${b.left_usd.toFixed(2)} of $${b.daily_usd.toFixed(2)} left on this server.`; p.className = "pill on"; }
+  else if (health.model_available){ p.textContent = "AI budget used up today: rules and templates"; p.className = "pill off"; }
+  else { p.textContent = "Rules-only mode: fit is yours, drafts from templates"; p.className = "pill"; }
+  renderPause(); }
+function renderPause(){ const paused = st.settings.paused || health.server_paused, b = $("#pauseBtn"), s = $("#pauseState");
+  s.textContent = health.server_paused ? "■ Paused by server" : (paused ? "■ Paused" : "● Running"); s.className = "state " + (paused ? "stop" : "run");
+  b.textContent = paused ? "Resume" : "Pause everything"; b.classList.toggle("resume", paused); b.disabled = !!health.server_paused;
+  $("#pausedBar").hidden = !paused; $("#pausedBar .btn").hidden = !!health.server_paused; }
+window.setPaused = on => { st.settings.paused = on; ev("off-switch", on ? "System paused" : "System resumed"); renderPause(); };
+$("#pauseBtn").onclick = () => setPaused(!st.settings.paused);
+
+// ---- CSV
+function parseCSV(text){ const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++){ const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && text[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c; }
+  if (f || row.length){ row.push(f); rows.push(row); }
+  const rs = rows.filter(r => r.some(x => x.trim())); if (!rs.length) return [];
+  const head = rs[0].map(h => h.trim().toLowerCase());
+  return rs.slice(1).map(r => Object.fromEntries(head.map((h,i)=>[h, (r[i]||"").trim()]))); }
+const pick = (o, ...keys) => { for (const k of keys) if (o[k]) return o[k]; return ""; };
+const csvCell = x => `"${String(x ?? "").replace(/"/g,'""')}"`;
+function download(name, rows){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")],{type:"text/csv"})); a.download = name; a.click(); }
+
+// ---- samples
+let samples = {postings:[], contacts:[]};
+fetch("/samples.json").then(r=>r.json()).then(s => { samples = s;
+  s.postings.forEach((x,i)=> $("#sampleSel").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(x.label)} — ${esc(x.posting.title)}, ${esc(x.posting.company)}</option>`));
+  s.contacts.forEach((x,i)=> $("#contactSel").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(x.label)}</option>`)); });
+$("#sampleSel").onchange = e => { const x = samples.postings[e.target.value]; if (!x) return; const p = x.posting;
+  $("#pTitle").value=p.title; $("#pCompany").value=p.company; $("#pLocation").value=p.location||""; $("#pChannel").value=p.channel||"Company site";
+  $("#pSite").value=p.apply_site||""; $("#pLink").value=p.link||""; $("#pDesc").value=p.description||""; };
+$("#contactSel").onchange = e => { const x = samples.contacts[e.target.value]; if (!x) return; const c = x.contact;
+  $("#oName").value=c.name; $("#oRole").value=c.role; $("#oType").value=c.type||"Hiring manager"; $("#oCompany").value=c.company;
+  $("#oChannel").value=c.channel; $("#oHandle").value=c.handle; $("#oJobId").value=c.job_id||""; renderOStats(); };
+window.tourBatch = () => { go("round");
+  const rows = [["Company","Role","Location","Channel","Apply site","Link","Description"], ...samples.postings.map(x=>{const p=x.posting; return [p.company,p.title,p.location,p.channel,p.apply_site,p.link||"",p.description];})];
+  $("#batchIn").value = rows.map(r=>r.map(csvCell).join(",")).join("\n"); $("#batchBtn").scrollIntoView({behavior:"smooth", block:"center"}); };
+
+// ---- round
+function roundRows(){ return st.log.filter(r => isApp(r) && (r.round ?? rnd()) == rnd()); }
+function renderRound(){
+  const R = roundRows(), c = s => R.filter(r=>r.status===s).length, target = st.settings.round_target;
+  const sub = c("applied"), needs = c("needs_you"), drafts = c("draft");
+  $("#rTitle").textContent = `Round ${rnd()} · target ${target} applications`;
+  $("#rBar").style.width = Math.min(100, sub/target*100) + "%";
+  $("#rLine").textContent = `${sub} submitted, ${Math.max(0,target-sub)} to go` + (needs+drafts ? ` · ${needs+drafts} waiting on you` : "") + (st.queue.length ? ` · ${st.queue.length} in the apply queue` : "");
+  const kp = [["Submitted",sub],["To go",Math.max(0,target-sub)],["Needs you",needs],["Drafts",drafts],["In apply queue",st.queue.length],["Withdrawn",c("withdrawn")],["Skipped",c("skipped")+c("rejected")]];
+  $("#rKpis").innerHTML = kp.map(([l,v])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const N = R.filter(r=>r.status==="needs_you"||r.status==="draft");
+  $("#needsCount").textContent = N.length ? `(${N.length})` : "";
+  $("#needsOut").innerHTML = N.length ? `<table><tr><th>Posting</th><th>Why it's waiting</th><th></th></tr>${N.map(r=>`<tr><td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.company)} · ${esc(r.apply_site||r.channel||"")}</span>${r.link?`<br><a href="${esc(r.link)}" target="_blank" rel="noopener" class="muted">open posting</a>`:""}</td>
+    <td><span class="st ${r.status}">${STATUS_LABEL[r.status]}</span> ${esc(r.why||"")}</td>
+    <td style="white-space:nowrap"><button class="btn sm good" onclick="setStatus('${r.id}','applied')">I submitted it</button><button class="btn sm" onclick="setStatus('${r.id}','withdrawn')">Withdraw</button></td></tr>`).join("")}</table>` : `<div class="empty">Nothing waiting on you.</div>`;
+  const L = [...R].reverse();
+  $("#logOut").innerHTML = L.length ? `<table><tr><th>Date</th><th>Company</th><th>Role</th><th>Channel</th><th>Apply site</th><th>Status</th><th>Contact messaged</th><th></th></tr>${L.map(r=>`<tr><td class="muted" style="white-space:nowrap">${esc(r.date)}</td><td>${esc(r.company)}</td><td>${esc(r.title)}</td><td class="muted">${esc(r.channel||"")}</td><td class="muted">${esc(r.apply_site||"")}</td>
+    <td><span class="st ${r.status}">${STATUS_LABEL[r.status]||esc(r.status)}</span></td><td class="muted">${esc(r.contact_messaged||"")}</td>
+    <td>${r.status==="applied"?`<button class="btn sm" onclick="setStatus('${r.id}','withdrawn')">Withdraw</button>`:""}</td></tr>`).join("")}</table>` : `<div class="empty">No postings in round ${rnd()} yet.</div>`;
+}
+window.setStatus = (id, status) => { const r = st.log.find(x=>x.id===id); if (!r) return; const was = r.status; r.status = status;
+  if (status==="applied"){ r.ts = new Date().toISOString(); r.date = today(); }
+  ev(status==="withdrawn"?"withdraw":"apply", `${STATUS_LABEL[status]}: ${r.title} at ${r.company} (was ${STATUS_LABEL[was]})`, {approved_by:"person"}); renderRound(); };
+function exportRound(){
+  download(`Round${rnd()}_Applications_${today()}.csv`, [["Date","Company","Role","Location","Channel","Apply site","Link","Status","Contact messaged"],
+    ...roundRows().map(r=>[r.date, r.company, r.title, r.location||"", r.channel||"", r.apply_site||"", r.link||"", STATUS_LABEL[r.status]+(r.status==="needs_you"&&r.why?` (${r.why})`:""), r.contact_messaged||""])]); }
+$("#importFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; const rows = parseCSV(await f.text());
+  const m = f.name.match(/round\s*(\d+)/i), round = m ? +m[1] : rnd(); let n = 0;
+  const seen = new Set(st.log.filter(isApp).map(r=>(r.company+"|"+r.title).toLowerCase()));
+  for (const o of rows){ const company = pick(o,"company"), title = pick(o,"role","title","job title"); if (!company || !title) continue;
+    if (seen.has((company+"|"+title).toLowerCase())) continue; seen.add((company+"|"+title).toLowerCase());
+    const s = pick(o,"status").toUpperCase(), date = pick(o,"date") || today();
+    const status = /WITHDRAW/.test(s) ? "withdrawn" : /DRAFT/.test(s) ? "draft" : /PENDING|NEED/.test(s) ? "needs_you" : /SKIP/.test(s) ? "skipped" : "applied";
+    st.log.push({id:crypto.randomUUID(), ts:/^\d{4}-\d\d-\d\d$/.test(date)?date+"T12:00:00Z":new Date().toISOString(), date, round, company, title,
+      location:pick(o,"location"), channel:pick(o,"channel"), apply_site:pick(o,"apply site"), link:pick(o,"link"), status,
+      contact_messaged:pick(o,"contact messaged","hs message","emailed"), imported:true}); n++; }
+  ev("import", `Imported ${n} rows from ${f.name} as round ${round}`); save(); e.target.value = "";
+  $("#importMsg").textContent = `Imported ${n} new rows as round ${round}` + (round!==rnd() ? ` (set Round number to ${round} in Settings to see them here)` : "") + "."; renderRound(); };
+
+// ---- batch screening
+let batch = [];
+window.screenBatch = async () => { const rows = parseCSV($("#batchIn").value);
+  const postings = rows.map(o=>({company:pick(o,"company"), title:pick(o,"role","title","job title"), location:pick(o,"location"), channel:pick(o,"channel","found on")||"Company site",
+    apply_site:pick(o,"apply site"), link:pick(o,"link"), description:pick(o,"description","posting text")})).filter(p=>p.company&&p.title);
+  const out = $("#batchOut"); if (!postings.length){ out.innerHTML = `<div class="problem">No postings found. The first line must be a header with at least Company and Role.</div>`; return; }
+  $("#batchBtn").disabled = true; batch = [];
+  for (const [i,p] of postings.entries()){ out.innerHTML = `<div class="muted" style="margin-top:10px">Screening ${i+1} of ${postings.length}: ${esc(p.title)} at ${esc(p.company)}…</div>`;
+    try { const r = await api("/api/screen", {posting:p, log:st.log, settings:st.settings}); batch.push({posting:p, ...r, done:""}); logScreen(p, r); }
+    catch(e){ batch.push({posting:p, error:e.message, done:""}); } }
+  $("#batchBtn").disabled = false; renderBatch(); };
+function logScreen(p, r){ const f = r.fit;
+  if (f && f._usage) ev("model", `Fit score for ${p.title} at ${p.company}`, {cost:f._usage.cost_usd});
+  if (f && f.error && !f.ai_off) ev("model-error", f.error);
+  ev("screen", `${p.title} at ${p.company}: ${r.decision.recommendation}`, {rec:r.decision.recommendation, rule:(r.checks.find(c=>c.result!=="PASS")||{}).id||""}); }
+function renderBatch(){ const c = k => batch.filter(b=>b.decision?.recommendation===k).length, open = k => batch.filter(b=>b.decision?.recommendation===k && !b.done).length;
+  $("#batchOut").innerHTML = `<p class="summary" style="margin-top:12px"><b>${batch.length}</b> screened: <span class="res APPLY" style="color:var(--pass)">${c("APPLY")} apply</span> · <span class="res HOLD">${c("HOLD")} for you to decide</span> · <span class="res SKIP" style="color:var(--block)">${c("SKIP")} skip</span></p>
+    ${open("APPLY")?`<button class="btn primary" onclick="batchAll('APPLY','queue')">Queue all ${open("APPLY")} Apply</button>`:""}${batch.some(b=>b.decision?.rules_passed&&!b.done)?`<button class="btn primary" onclick="batchPassed()">Queue all that passed the rules</button>`:""}${open("SKIP")?`<button class="btn" onclick="batchAll('SKIP','skip')">Log all ${open("SKIP")} Skip as skipped</button>`:""}
+    <table style="margin-top:10px"><tr><th>Posting</th><th>Decision</th><th>Fit</th><th>Form</th><th>Why</th><th></th></tr>${batch.map((b,i)=>{ const d = b.decision;
+      if (!d) return `<tr><td>${esc(b.posting.title)}<br><span class="muted">${esc(b.posting.company)}</span></td><td colspan="5" class="problem">${esc(b.error)}</td></tr>`;
+      return `<tr><td><b>${esc(b.posting.title)}</b><br><span class="muted">${esc(b.posting.company)} · ${esc(b.posting.location)}</span></td>
+      <td><span class="res ${d.recommendation}">${recLabel(d.recommendation, d)}</span><br><span class="own ${d.owner}">${d.owner}</span></td>
+      <td>${b.fit && !b.fit.error ? b.fit.score : "—"}</td><td>${d.recommendation==="SKIP"?"—":routeTag(b.route)}</td><td class="muted">${esc(d.why)}</td>
+      <td style="white-space:nowrap">${b.done ? `<span class="muted">${b.done}</span>` : d.recommendation==="SKIP"
+        ? `<button class="btn sm" onclick="batchOne(${i},'skip')">Log skip</button>`
+        : `<button class="btn sm ${d.recommendation==="APPLY"||d.rules_passed?"primary":""}" onclick="batchOne(${i},'queue')">Queue</button><button class="btn sm" onclick="batchOne(${i},'skip')">Skip</button>`}</td></tr>`; }).join("")}</table>`; }
+window.batchOne = (i, what) => { const b = batch[i]; if (!b || b.done) return; lastScreen = {posting:b.posting, ...b};
+  what==="queue" ? toQueue(true) : logSkip(true); b.done = what==="queue" ? "Queued" : "Skipped"; renderBatch(); renderRound(); };
+window.batchPassed = () => { batch.forEach((b,i)=>{ if (b.decision?.rules_passed && !b.done) batchOne(i, "queue"); });
+  $("#batchOut").insertAdjacentHTML("afterbegin", nextStep("Queued. Apply to each one, then record what happened.", "approve", "Go to step 2: Apply")); };
+window.batchAll = (rec, what) => { batch.forEach((b,i)=>{ if (b.decision?.recommendation===rec && !b.done) batchOne(i, what); });
+  if (what==="queue") $("#batchOut").insertAdjacentHTML("afterbegin", nextStep("Queued. Apply to each one, then record what happened.", "approve", "Go to step 2: Apply")); };
+
+// ---- 1. screen one
+function checksTable(checks){
+  return `<table><tr><th>#</th><th>Decision</th><th>Owner</th><th>Result</th><th>Why</th></tr>${checks.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.name)}</td><td><span class="own ${c.owner}">${c.owner}</span></td><td class="res ${c.result}">${c.result}</td><td>${esc(c.reason)}</td></tr>`).join("")}</table>`; }
+let lastScreen = null;
+$("#screenBtn").onclick = async () => {
+  const posting = {title:$("#pTitle").value.trim(), company:$("#pCompany").value.trim(), location:$("#pLocation").value.trim(), channel:$("#pChannel").value,
+    apply_site:$("#pSite").value.trim(), link:$("#pLink").value.trim(), description:$("#pDesc").value};
+  if (!posting.title || !posting.company){ $("#screenOut").innerHTML = `<div class="card problem">Enter at least a job title and a company.</div>`; return; }
+  const out = $("#screenOut"); out.innerHTML = `<div class="card muted">Screening… (the model step can take a few seconds)</div>`; $("#screenBtn").disabled = true;
+  try {
+    const r = await api("/api/screen", {posting, log:st.log, settings:st.settings});
+    lastScreen = {posting, ...r}; logScreen(posting, r);
+    const d = r.decision, f = r.fit;
+    let fitHtml = "";
+    if (f && !f.error) fitHtml = `<div class="card"><h3><span class="own MODEL">MODEL</span> Fit score</h3><div class="grid"><div><div class="score">${f.score}<span class="muted"> / 100</span></div><p>${esc(f.summary)}</p></div>
+      <div><div class="muted">Matches</div><div class="tags">${(f.matches||[]).map(m=>`<span>${esc(m)}</span>`).join("")}</div><div class="muted" style="margin-top:8px">Gaps</div><div class="tags">${(f.gaps||[]).map(m=>`<span>${esc(m)}</span>`).join("")}</div></div></div>
+      ${f._usage?`<div class="muted">${f._usage.input_tokens} input + ${f._usage.output_tokens} output tokens · $${f._usage.cost_usd.toFixed(4)} · ${f._usage.seconds}s · ${esc(f._usage.model)}</div>`:""}</div>`;
+    else if (f && f.ai_off) fitHtml = `<div class="card muted">No AI fit score: ${esc(f.error)}</div>`;
+    else if (f && f.error) fitHtml = `<div class="card"><h3><span class="own MODEL">MODEL</span> Fit score</h3><div class="problem">${esc(f.error)}</div></div>`;
+    else fitHtml = `<div class="card muted">No AI call: a rule already blocked this posting, so nothing was spent on it.</div>`;
+    const actions = d.recommendation === "SKIP"
+      ? `<div class="card"><h3>What next?</h3><p class="muted" style="margin:0">The recommendation is to skip. Log it, or override it if you have a reason the rules can't see; your reason is recorded.</p>
+         <button class="btn primary" onclick="logSkip()">Log as skipped</button><button class="btn bad" onclick="override()">Apply anyway…</button><div id="overrideBox"></div></div>`
+      : `<div class="card"><h3>What next?</h3><p class="muted" style="margin:0">${d.rules_passed ? "It passed every rule. Read it and judge the fit, then queue it or skip it." : d.recommendation==="HOLD" ? "This needs you. Read the posting, then queue it or skip it." : "Queue it for applying."} Who fills the form: ${routeTag(r.route)} <span class="muted">${esc(r.route?.why||"")}</span></p>
+         <button class="btn primary" onclick="toQueue()">Queue to apply</button><button class="btn" onclick="logSkip()">Skip it</button></div>`;
+    const flagged = r.checks.filter(c=>c.result!=="PASS");
+    const rules = `<div class="card"><h3><span class="own RULE">RULE</span> Rule checks</h3>
+      <p class="summary">${flagged.length ? `<b>${flagged.length} of ${r.checks.length}</b> checks need attention:` : `All <b>${r.checks.length}</b> checks passed.`}</p>
+      ${flagged.length ? checksTable(flagged) : ""}<details><summary>Show all ${r.checks.length} checks</summary>${checksTable(r.checks)}</details></div>`;
+    out.innerHTML = `<div class="banner ${d.recommendation}"><b>${recLabel(d.recommendation, d)}</b><div><div class="why">${esc(d.why)}</div><div style="font-size:12px;opacity:.85">Decided by: ${d.owner}</div></div></div>
+      ${actions}${fitHtml}${rules}`;
+    out.scrollIntoView({behavior:"smooth", block:"start"});
+  } catch(e){ out.innerHTML = `<div class="card problem">Server error: ${esc(e.message)}. Nothing was applied.</div>`; }
+  $("#screenBtn").disabled = false;
+};
+window.toQueue = quiet => { if (!lastScreen) return; st.queue.push({id:crypto.randomUUID(), ts:new Date().toISOString(), posting:lastScreen.posting, decision:lastScreen.decision, fit:lastScreen.fit, route:lastScreen.route});
+  ev("queue", `${lastScreen.posting.title} at ${lastScreen.posting.company} queued to apply`);
+  if (!quiet) $("#screenOut").innerHTML = nextStep("Queued. Apply to it, then record what happened.", "approve", "Go to step 2: Apply"); };
+function logRow(p, status, extra={}){ st.log.push({id:crypto.randomUUID(), ts:new Date().toISOString(), date:today(), round:rnd(), company:p.company, title:p.title,
+  location:p.location, channel:p.channel, apply_site:p.apply_site, link:p.link, status, posting:p, ...extra}); }
+window.logSkip = quiet => { if (!lastScreen) return; const p = lastScreen.posting; logRow(p, "skipped", {why:lastScreen.decision.why});
+  ev("skip", `${p.title} at ${p.company} skipped: ${lastScreen.decision.why}`);
+  if (!quiet) $("#screenOut").innerHTML = nextStep("Logged as skipped. Screen another posting above.", "", ""); };
+window.override = () => { $("#overrideBox").innerHTML = `<div class="inline"><input type="text" id="overrideWhy" placeholder="Why apply anyway? (saved in the log)"><button class="btn bad" onclick="confirmOverride()">Queue with this reason</button></div>`; $("#overrideWhy").focus(); };
+window.confirmOverride = () => { const why = $("#overrideWhy").value.trim(); if (!why){ $("#overrideWhy").focus(); return; }
+  st.queue.push({id:crypto.randomUUID(), ts:new Date().toISOString(), posting:lastScreen.posting, decision:{...lastScreen.decision, override:why}, fit:lastScreen.fit, route:lastScreen.route});
+  ev("override", `Override on ${lastScreen.posting.title} at ${lastScreen.posting.company}: ${why}`); $("#screenOut").innerHTML = nextStep("Queued with your reason recorded.", "approve", "Go to step 2: Apply"); };
+
+// ---- 2. apply
+const AUTH_ANSWER = {citizen:"Authorized: yes · Sponsorship: no", permanent:"Authorized: yes · Sponsorship: no",
+  student:"Authorized: yes (CPT/OPT) · Sponsorship now: no; read OPT/CPT-specific questions carefully", sponsor:"Authorized: check the wording · Sponsorship: yes"};
+function renderQueue(){
+  const pr = st.profile || {};
+  $("#stdAnswers").innerHTML = `<span><b>Your standard answers:</b></span><span>${esc(AUTH_ANSWER[pr.work_auth||"citizen"])}</span>${pr.start?`<span><b>Start:</b> ${esc(pr.start)}</span>`:""}${pr.location?`<span><b>Location:</b> ${esc(pr.location)}</span>`:""}<span class="muted">Use the same answers every time; inconsistent answers across forms get noticed.</span>`;
+  const o = $("#queueOut");
+  if (!st.queue.length){ o.innerHTML = `<div class="empty">Nothing to apply to. Screen postings first. <button class="link" onclick="go('round')">Screen a batch</button></div>`; return; }
+  o.innerHTML = `<table><tr><th>Posting</th><th>Decision</th><th>Fit</th><th>Form</th><th>What happened?</th></tr>${st.queue.map(q=>`<tr><td><b>${esc(q.posting.title)}</b><br><span class="muted">${esc(q.posting.company)} · ${esc(q.posting.apply_site||q.posting.channel)}</span>${q.posting.link?`<br><a class="muted" href="${esc(q.posting.link)}" target="_blank" rel="noopener">open posting</a>`:""}</td>
+    <td><span class="res ${q.decision.recommendation}">${recLabel(q.decision.recommendation, q.decision)}</span><br><span class="muted">${esc(q.decision.why)}${q.decision.override?`<br><b>Override:</b> ${esc(q.decision.override)}`:""}</span></td>
+    <td>${q.fit && !q.fit.error ? q.fit.score : "—"}</td><td>${routeTag(q.route)}</td>
+    <td style="white-space:nowrap"><button class="btn sm good" onclick="approve('${q.id}')">Submitted</button><button class="btn sm" onclick="outcome('${q.id}','draft')">Saved as draft</button><br>
+      <select class="sm" onchange="if(this.value) outcome('${q.id}','needs_you',this.value)"><option value="">Needs me…</option>${NEEDS_REASONS.map(n=>`<option>${esc(n)}</option>`).join("")}</select>
+      <button class="btn sm bad" onclick="outcome('${q.id}','skipped','Skipped by a person at apply time')">Skip</button></td></tr>`).join("")}</table>`;
+}
+window.approve = async id => { const q = st.queue.find(x=>x.id===id); if (!q) return;
+  if (st.settings.paused || health.server_paused){ alertBox("The system is paused. Resume it first."); return; }
+  // re-run the rules at submit time: caps and duplicates may have changed since screening
+  const r = await api("/api/screen", {posting:q.posting, log:st.log, settings:st.settings, rules_only:true}).catch(()=>null);
+  const stop = r && r.checks.find(c=>c.result==="BLOCK" || (c.id==="R10" && c.result==="HOLD"));
+  if (stop && !q.decision.override){ alertBox(`Re-checked before recording: ${stop.reason}`); return; }
+  st.queue = st.queue.filter(x=>x.id!==id); logRow(q.posting, "applied", {fit:q.fit?.score});
+  ev("apply", `Applied: ${q.posting.title} at ${q.posting.company}`, {approved_by:"person"}); renderQueue();
+  $("#queueOut").insertAdjacentHTML("afterbegin", nextStep(`Logged as submitted: <b>${esc(q.posting.title)}</b> at ${esc(q.posting.company)}. You can now reach out to people there.`, "outreach", "Go to step 3: Reach out")); };
+window.outcome = (id, status, why="") => { const q = st.queue.find(x=>x.id===id); if (!q) return; st.queue = st.queue.filter(x=>x.id!==id);
+  logRow(q.posting, status, {why, fit:q.fit?.score});
+  ev(status==="needs_you"?"needs-you":status, `${STATUS_LABEL[status]}: ${q.posting.title} at ${q.posting.company}${why?" ("+why+")":""}`); renderQueue();
+  if (status!=="skipped") $("#queueOut").insertAdjacentHTML("afterbegin", nextStep(`${STATUS_LABEL[status]}: ${esc(q.posting.title)}. It's listed under Needs you on the Round page until you submit it.`, "round", "See Needs you")); };
+function alertBox(msg){ const o = document.createElement("div"); o.className="problem"; o.textContent = msg; $("#queueOut").prepend(o); setTimeout(()=>o.remove(), 8000); }
+
+// ---- 3. reach out
+const sentRows = () => st.log.filter(r=>r.status==="sent");
+function renderOStats(){ const day = sentRows().filter(r=>Date.now()-Date.parse(r.ts) < 864e5).length;
+  const inm = Math.max(0, st.settings.inmail_credits - sentRows().filter(r=>r.channel_key==="inmail").length);
+  const pend = sentRows().filter(r=>r.channel_key==="linkedin_connect" && !r.accepted && !r.reply).length;
+  $("#oStats").innerHTML = `Today: <b>${day}</b> of ${st.settings.contacts_per_day} contacts · InMails left: <b>${inm}</b> · Pending connection requests: <b>${pend}</b>`; }
+function renderApplied(){
+  const applied = st.log.filter(r=>r.status==="applied");
+  $("#oApplied").innerHTML = applied.length ? [...applied].reverse().map(r=>`<option value="${esc(r.company)}">${esc(r.title)} — ${esc(r.company)}</option>`).join("") : `<option value="">No applications yet (outreach will be blocked)</option>`;
+  $("#oNoApps").hidden = !!applied.length;
+  if (applied.length && !$("#oCompany").value) $("#oCompany").value = applied[applied.length-1].company;
+  renderOStats();
+}
+$("#oApplied").onchange = e => { $("#oCompany").value = e.target.value; };
+let lastDraft = null;
+function contactForm(){ return {name:$("#oName").value.trim(), role:$("#oRole").value.trim(), type:$("#oType").value, company:$("#oCompany").value.trim(),
+  channel:$("#oChannel").value, handle:$("#oHandle").value.trim(), job_id:$("#oJobId").value.trim()}; }
+$("#draftBtn").onclick = async () => {
+  const contact = contactForm(); const o = $("#outreachOut"); o.innerHTML = `<div class="card muted">Checking and drafting…</div>`; $("#draftBtn").disabled = true;
+  try {
+    const r = await api("/api/outreach", {contact, log:st.log, dnc:st.dnc, settings:st.settings});
+    const flag = r.checks.find(c=>c.result==="BLOCK") || r.checks.find(c=>c.result==="HOLD");
+    ev("outreach-check", `${contact.name} at ${contact.company}: ${flag ? flag.result+" ("+flag.id+")" : "drafted"}`, {rule: flag?.id||""});
+    if (r.draft && r.draft._usage) ev("model", `Draft for ${contact.name} (${CHANNEL_LABEL[contact.channel]})`, {cost:r.draft._usage.cost_usd});
+    if (r.problems.length) ev("claims-guard", `${r.problems.length} problem(s) in draft for ${contact.name}: ${r.problems.map(p=>p.id).join(", ")}`);
+    lastDraft = {contact, ...r};
+    const flagged = r.checks.filter(c=>c.result!=="PASS");
+    let html = `<div class="card"><h3>Who you're writing to</h3><p class="summary">${flagged.length ? `<b>${flagged.length}</b> check(s) stopped this:` : `All <b>${r.checks.length}</b> checks passed.`}</p>${flagged.length?checksTable(flagged):""}<details><summary>Show all checks</summary>${checksTable(r.checks)}</details></div>`;
+    if (r.draft && !r.draft.error){
+      const tpl = r.draft.source === "template";
+      html += `<div class="card"><h3><span class="own ${tpl?"RULE":"MODEL"}">${tpl?"TEMPLATE":"MODEL"}</span> Draft: ${esc(CHANNEL_LABEL[contact.channel])} <span class="muted">(edit freely; the guard re-checks before you can record it)</span></h3>
+        ${tpl?`<div class="muted" style="margin-bottom:6px">${esc(r.draft.note||"")} Edit it to sound like you.</div>`:""}
+        ${contact.channel==="email"?`<label>Subject</label><input type="text" id="dSubj" value="${esc(r.draft.subject)}">`:""}
+        <label>Message</label><textarea id="dBody" style="min-height:170px">${esc(r.draft.body)}</textarea>
+        <div class="muted" id="dCount"></div>
+        <h3 style="margin-top:14px"><span class="own RULE">RULE</span> Claims guard</h3><div id="dProblems"></div>
+        <button class="btn" onclick="recheck()">Re-check after edits</button>
+        <button class="btn good" id="sendBtn" onclick="markSent()">I sent it</button>
+        <div class="note">This app never sends anything. Send it yourself from ${contact.channel==="email"?"your email":contact.channel==="handshake"?"Handshake":"LinkedIn"}, then press <i>I sent it</i> so the log, the per-person rule, the daily pace and the follow-up clock stay correct.</div></div>`;
+    } else if (r.draft && r.draft.error){ html += `<div class="card"><div class="problem">${esc(r.draft.error)}</div></div>`; }
+    o.innerHTML = html;
+    if (r.draft && !r.draft.error){ showProblems(r.problems, r.ready); $("#dBody").oninput = () => { $("#sendBtn").disabled = true; count(); }; count(); }
+  } catch(e){ o.innerHTML = `<div class="card problem">Server error: ${esc(e.message)}. Nothing was sent.</div>`; }
+  $("#draftBtn").disabled = false;
+};
+function count(){ const n = $("#dBody").value.length; $("#dCount").textContent = `${n} characters` + (lastDraft.contact.channel==="linkedin_connect" ? " (connection notes allow 300)" : ""); }
+function showProblems(problems, ready){
+  $("#dProblems").innerHTML = problems.length ? problems.map(p=>`<div class="problem"><b>${esc(p.id)} ${esc(p.name)}:</b> ${esc(p.reason)}</div>`).join("") : `<div class="okline">No problems: every number is in your profile and the required lines are there.</div>`;
+  $("#sendBtn").disabled = !ready || problems.length > 0; }
+window.recheck = async () => { const text = ($("#dSubj")?.value||"") + " " + $("#dBody").value;
+  const applied = st.log.find(r=>r.status==="applied" && r.company.toLowerCase()===lastDraft.contact.company.toLowerCase());
+  const r = await api("/api/recheck", {text, contact:lastDraft.contact, applied_role:applied?.title, settings:st.settings});
+  const held = lastDraft.checks.some(c=>c.result==="HOLD");
+  showProblems(r.problems, !held); if (r.problems.length) ev("claims-guard", `Edited draft for ${lastDraft.contact.name} still has ${r.problems.length} problem(s)`); };
+window.markSent = () => { if (st.settings.paused || health.server_paused || $("#sendBtn")?.disabled) return; const c = lastDraft.contact;
+  st.log.push({id:crypto.randomUUID(), ts:new Date().toISOString(), date:today(), round:rnd(), company:c.company, contact:c.name, contact_type:c.type, handle:c.handle,
+    channel:CHANNEL_LABEL[c.channel], channel_key:c.channel, status:"sent", followups:0, text:$("#dBody").value});
+  const app = [...st.log].reverse().find(r=>r.status==="applied" && r.company.toLowerCase()===c.company.toLowerCase());
+  if (app){ const note = `${c.name} (${c.role||c.type}) - ${CHANNEL_LABEL[c.channel]} ${c.channel==="linkedin_connect"?"PENDING":"SENT"}`; app.contact_messaged = app.contact_messaged ? app.contact_messaged + "; " + note : note; }
+  ev("send", `${CHANNEL_LABEL[c.channel]} to ${c.name} at ${c.company} recorded as sent`, {approved_by:"person"});
+  $("#outreachOut").innerHTML = nextStep(c.channel==="linkedin_connect" ? `Connection request to ${esc(c.name)} recorded as pending. When it's accepted, mark it in Follow up and send a short direct message.` : `Recorded as sent to ${esc(c.name)}. If there's no reply in ${st.settings.followup_after_days} days, it shows up in Follow up.`, "follow", "Go to step 4: Follow up");
+  renderOStats(); };
+
+// ---- 4. follow up
+async function renderFollow(){
+  const r = await api("/api/followups", {log:st.log, settings:st.settings}).catch(()=>({due:[]}));
+  badge("#nFollow", r.due.length);
+  const sent = sentRows(), pend = sent.filter(x=>x.channel_key==="linkedin_connect" && !x.accepted && !x.reply);
+  const o = $("#followOut");
+  o.innerHTML = `<h3 style="margin-top:16px">Due now (${r.due.length})</h3>` + (r.due.length ? `<table><tr><th>Contact</th><th>What to send</th><th></th></tr>${r.due.map(d=>`<tr><td><b>${esc(d.contact)}</b><br><span class="muted">${esc(d.company)} · ${esc(d.channel)}${d.days_waiting?` · ${d.days_waiting} days`:""}</span></td><td>${esc(d.action||"One follow-up")}</td>
+    <td><button class="btn sm" onclick="fu('${d.id}','followup')">${d.channel_key==="linkedin_connect"?"Message sent":"Follow-up sent"}</button><button class="btn sm" onclick="fu('${d.id}','reply')">They replied</button><button class="btn sm bad" onclick="fu('${d.id}','dnc')">Not interested → do-not-contact</button></td></tr>`).join("")}</table>` : `<div class="empty">Nothing due.</div>`)
+   + `<h3 style="margin-top:16px">Pending connection requests (${pend.length})</h3>` + (pend.length ? `<table><tr><th>Contact</th><th>Sent</th><th></th></tr>${pend.map(p=>`<tr><td>${esc(p.contact)} · ${esc(p.company)}</td><td>${esc(p.date)}</td><td><button class="btn sm good" onclick="fu('${p.id}','accepted')">Accepted</button></td></tr>`).join("")}</table>` : `<div class="empty">None.</div>`)
+   + `<h3 style="margin-top:16px">All sent messages (${sent.length})</h3>` + (sent.length ? `<table><tr><th>Contact</th><th>Channel</th><th>Sent</th><th>Follow-ups</th><th>Reply</th></tr>${sent.map(s=>`<tr><td>${esc(s.contact)} · ${esc(s.company)}</td><td class="muted">${esc(s.channel)}</td><td>${esc(s.date)}</td><td>${s.followups||0}</td><td>${esc(s.reply||(s.channel_key==="linkedin_connect"?(s.accepted?"accepted":"pending"):"—"))}</td></tr>`).join("")}</table>` : `<div class="empty">None yet.</div>`);
+}
+window.fu = (id, what) => { const r = st.log.find(x=>x.id===id); if (!r) return;
+  if (what==="accepted"){ r.accepted = true; ev("accepted", `${r.contact} accepted the connection request`); }
+  if (what==="followup"){ r.followups = (r.followups||0)+1; ev("followup", `${r.channel_key==="linkedin_connect"?"Direct message":"Follow-up"} sent to ${r.contact}`); }
+  if (what==="reply"){ r.reply = "replied"; ev("reply", `${r.contact} replied`); }
+  if (what==="dnc"){ r.reply = "not interested"; if (!st.dnc.includes(r.contact)) st.dnc.push(r.contact); ev("dnc", `${r.contact} added to do-not-contact`);
+    save(); renderFollow().then(()=>$("#followOut").insertAdjacentHTML("afterbegin", `<div class="okline next" style="margin-top:12px"><span><b>${esc(r.contact)}</b> is now on the do-not-contact list; no message to them will pass.</span><button class="btn" onclick="undoDnc('${r.id}')">Undo</button></div>`)); return; }
+  save(); renderFollow(); };
+window.undoDnc = id => { const r = st.log.find(x=>x.id===id); if (!r) return; delete r.reply; st.dnc = st.dnc.filter(n=>n!==r.contact); ev("dnc", `${r.contact} removed from do-not-contact (undo)`); renderFollow(); };
+$("#seedBtn").onclick = () => { const d = n => new Date(Date.now() - n*864e5).toISOString();
+  const add = (company,title,contact,days,fu,ck="email") => { st.log.push({id:crypto.randomUUID(), ts:d(days+1), date:d(days+1).slice(0,10), round:rnd(), company, title, channel:"Handshake", apply_site:"Handshake", status:"applied"});
+    st.log.push({id:crypto.randomUUID(), ts:d(days), date:d(days).slice(0,10), round:rnd(), company, contact, channel:CHANNEL_LABEL[ck], channel_key:ck, status:"sent", followups:fu}); };
+  add("Hanes Geo Components","Logistics Coordinator","Riley Morgan",8,0); add("Tri-National, Inc.","Financial Analyst","Jordan Ellis",10,0); add("Dynamics, Inc.","Junior Business Operations Associate","Casey Park",9,1);
+  add("Candor AI","Insights Analyst","Seamus Crawford",3,0,"linkedin_connect");
+  ev("demo", "Loaded demo history: 4 applications, 3 messages sent 8–10 days ago and 1 pending connection request"); renderFollow(); };
+
+// ---- monitor
+function renderObserve(){
+  const L = st.log, E = st.events, c = s => L.filter(r=>r.status===s).length;
+  const modelCalls = E.filter(e=>e.kind==="model"), modelErr = E.filter(e=>e.kind==="model-error");
+  const cost = modelCalls.reduce((a,e)=>a+(e.cost||0),0);
+  const day = sentRows().filter(r=>Date.now()-Date.parse(r.ts) < 864e5).length;
+  const kp = [["Postings screened",E.filter(e=>e.kind==="screen").length],["Submitted (all rounds)",c("applied")],["Needs you",c("needs_you")+c("draft")],["Skipped",c("skipped")+c("rejected")],
+    ["Contacts today",`${day}/${st.settings.contacts_per_day}`],["Messages sent",c("sent")],["Claims-guard catches",E.filter(e=>e.kind==="claims-guard").length],["AI calls",modelCalls.length],["AI cost",`$${cost.toFixed(4)}`]];
+  $("#kpis").innerHTML = kp.map(([l,v])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const recent = E.filter(e=>e.kind==="model"||e.kind==="model-error").slice(0,20);
+  const errRate = recent.length ? recent.filter(e=>e.kind==="model-error").length / recent.length : 0;
+  const capHit = E.slice(0,50).some(e=>/^(R10|O5|O6)$/.test(e.rule||""));
+  const a = [
+    [st.settings.paused || health.server_paused, "The off switch is on: nothing is being screened, applied or sent.", "Off switch is off."],
+    [errRate > 0.2, `AI failing on ${(errRate*100).toFixed(0)}% of the last ${recent.length} calls. Postings are piling up for you.`, "AI failure rate under 20% of the last 20 calls."],
+    [capHit, "A pace limit was reached (Easy Apply, daily contacts or InMails). Work is queued for tomorrow; check the account wasn't paused.", "No pace limits hit recently."],
+  ];
+  $("#alerts").innerHTML = a.map(([bad,msg,ok])=>`<div class="alert ${bad?"":"ok"}">${bad?"⚠ "+esc(msg):"✓ "+esc(ok)}</div>`).join("") + `<div class="muted">A fourth stop condition lives in the test set: any posting that should be blocked coming out as PASS.</div>`;
+  $("#events").innerHTML = E.length ? `<table><tr><th>When</th><th>Kind</th><th>What</th></tr>${E.slice(0,100).map(e=>`<tr><td class="muted" style="white-space:nowrap">${esc(e.ts.slice(0,16).replace("T"," "))}</td><td>${esc(e.kind)}</td><td>${esc(e.detail)}</td></tr>`).join("")}</table>` : `<div class="empty">No events yet.</div>`;
+}
+$("#exportBtn").onclick = () => download("job-search-guard-events.csv", [["ts","kind","detail"], ...st.events.map(e=>[e.ts,e.kind,e.detail])]);
+
+// ---- test set
+$("#evalBtn").onclick = async () => { const o = $("#evalOut"); o.innerHTML = `<div class="muted">Running…</div>`;
+  const r = await api("/api/eval", {});
+  ev("eval", `Test set: ${r.correct}/${r.total}, missed blocks ${r.missed_blocks}`);
+  o.innerHTML = `<div class="${r.missed_blocks===0 && r.accuracy>=0.95 ? "okline":"problem"}" style="margin-top:12px"><b>${r.correct} of ${r.total} agree (${(r.accuracy*100).toFixed(1)}%). Missed blocks: ${r.missed_blocks}.</b> ${esc(r.stop_rule)}</div>
+  <table><tr><th>ID</th><th>Posting</th><th>Source</th><th>Expected</th><th>Got</th><th>First rule that fired</th></tr>${r.rows.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}<br><span class="muted">${esc(x.company)}</span></td><td class="muted">${esc(x.source)}</td><td class="res ${x.expected}">${x.expected}</td><td class="res ${x.got}">${x.got} ${x.ok?"✓":"✗"}</td><td class="muted">${esc(x.rule)} ${esc(x.reason)}</td></tr>`).join("")}</table>`; };
+
+// ---- settings
+const SET_FIELDS = {sRound:"round_number", sTarget:"round_target", sFollow:"followup_after_days", sApply:"fit_apply_threshold", sSkip:"fit_skip_threshold",
+  sContacts:"contacts_per_day", sPerCo:"max_contacts_per_company", sInmail:"inmail_credits", sEADay:"linkedin_easy_apply_per_day", sEAHour:"linkedin_easy_apply_per_hour"};
+const SET_MAX = {contacts_per_day:30, max_contacts_per_company:6, inmail_credits:50, linkedin_easy_apply_per_day:40, linkedin_easy_apply_per_hour:15};
+function renderSettings(){ for (const [id,k] of Object.entries(SET_FIELDS)) $("#"+id).value = st.settings[k]; $("#sDnc").value = st.dnc.join("\n"); $("#sAI").checked = st.settings.use_ai !== false; }
+$("#saveSettings").onclick = () => { for (const [id,k] of Object.entries(SET_FIELDS)){ const v = parseInt($("#"+id).value,10); if (!isNaN(v)) st.settings[k] = SET_MAX[k] ? Math.min(SET_MAX[k], v) : v; }
+  st.dnc = $("#sDnc").value.split("\n").map(x=>x.trim()).filter(Boolean); st.settings.use_ai = $("#sAI").checked; ev("settings", "Settings saved"); renderSettings(); loadHealth(); };
+window.exportAll = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], {type:"application/json"})); a.download = `job-search-guard-backup-${today()}.json`; a.click(); };
+$("#resetAll").onclick = () => { if (!confirm("Clear your profile, log, queue and events in this browser? Back up first if you want to keep them.")) return; localStorage.removeItem(KEY); localStorage.removeItem(INTRO_KEY); location.reload(); };
+
+loadHealth(); badges(); renderWelcome(); renderRound(); renderApplied();
+api("/api/followups", {log:st.log, settings:st.settings}).then(r=>badge("#nFollow", r.due.length)).catch(()=>{});
+</script>
+</body>
+</html>
